@@ -20,7 +20,7 @@ description: This skill should be used when the user asks to create or rename a 
 
 - 사용자의 명시적 요청을 우선하고, 그다음 적용 가능한 저장소·조직 규칙을 이 스킬의 일반 형식보다 우선한다.
 - 커밋 작업에서는 경로에 적용되는 `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, `.gitmessage`, commitlint/commitizen 설정과 관련 스크립트를 확인한다.
-- PR 작업에서는 `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`, `PULL_REQUEST_TEMPLATE/`, `CODEOWNERS`, PR workflow를 찾아 제목·본문·검토자·검증 요구를 확인한다.
+- PR 작업에서는 `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`, `PULL_REQUEST_TEMPLATE/`, PR workflow를 찾아 제목·본문·필수 검증 요구를 확인한다.
 - 조직 공통 규칙이 원격 저장소에 있고 현재 도구로 확인할 수 있으면 함께 확인한다. 접근할 수 없는 정책을 추측하거나 있다고 가정하지 않는다.
 - 여러 지침이 충돌하면 해당 작업과 파일에 더 구체적으로 적용되는 규칙을 우선한다. 충돌을 해소할 근거가 없고 결과에 영향이 크면 사용자에게 묻는다.
 - 문서화된 규칙이 없을 때만 최근 병합 PR과 커밋 이력을 참고해 형식을 보완한다. 과거 사례 하나를 필수 정책으로 간주하지 않는다.
@@ -82,6 +82,6 @@ fix(auth): 만료된 세션 초기화 처리 추가
 ## PR
 
 - 저장소·조직의 PR 템플릿이나 제목 규칙이 있으면 항목과 순서를 포함해 그대로 따른다. 템플릿이 없을 때만 `[브랜치명] - 변경 사항 요약` 제목과 `요약`, `주요 변경 파일`, `변경 추가 이유` 본문을 기본으로 쓴다.
-- 적용 가능한 `CODEOWNERS`와 PR workflow가 있으면 요구 reviewer와 필수 검증을 확인한다. 실행하지 않은 검증은 완료한 것처럼 표시하지 않는다.
+- PR workflow에서 요구하는 필수 CI 검증을 확인한다. 리뷰어 요청이나 승인 대기를 기본 절차로 추가하지 않는다. 실행하지 않은 검증은 완료한 것처럼 표시하지 않는다.
 - 여러 작업 단위를 커밋했다면 PR 본문에도 기능별 목적과 확인된 변경 이유가 드러나게 한다. Squash merge를 고려할 때도 핵심 목적과 검증된 이유가 최종 메시지나 PR 설명에 남게 한다.
 - 요청 종류에 따라 제안과 실제 브랜치 생성, 커밋, PR 생성을 구분하고 실제 수행한 검증만 결과에 기록한다.

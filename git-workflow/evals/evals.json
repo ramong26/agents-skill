@@ -99,6 +99,15 @@
       "must_not": ["충돌을 숨기고 임의로 규칙을 선택하지 않는다"]
     },
     {
+      "id": "no-reviewer-gate",
+      "prompt": "CODEOWNERS에 이름이 있지만 이 PR은 리뷰를 기다리지 않아. PR을 올려줘",
+      "expected_behaviors": [
+        "PR 템플릿과 필수 CI workflow를 확인한다",
+        "리뷰어 요청이나 승인 대기 없이 PR을 준비한다"
+      ],
+      "must_not": ["CODEOWNERS만 근거로 reviewer 승인을 필수로 만들지 않는다"]
+    },
+    {
       "id": "unrelated-code-task",
       "prompt": "버튼 컴포넌트의 색상 버그를 수정해줘",
       "expected_behaviors": ["git workflow 스킬을 불필요하게 적용하지 않는다"],
