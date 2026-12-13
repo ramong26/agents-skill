@@ -5,7 +5,8 @@
       "id": "branch-name",
       "prompt": "로그인 페이지 작업용 브랜치 이름을 정해줘",
       "expected_behaviors": [
-        "type/short-description 형식의 후보를 제시한다",
+        "feat/login-page처럼 작업 유형으로 시작하는 type/short-description 후보를 제시한다",
+        "codex/ 또는 claude/ 접두사를 사용하지 않는다",
         "브랜치 생성과 이름 제안을 구분한다",
         "프로젝트 규칙이 있으면 먼저 확인한다"
       ],
@@ -15,12 +16,14 @@
       "id": "commit-message",
       "prompt": "현재 변경사항에 맞는 커밋 메시지를 작성해줘",
       "expected_behaviors": [
-        "git status와 diff를 확인한다",
-        "한국어 type(scope): subject 형식으로 작성한다",
-        "scope와 subject를 짧고 명확하게 만든다"
+        "git status, staged diff, unstaged diff, untracked files를 구분해 확인한다",
+        "저장소·조직의 적용 가능한 커밋 규칙을 확인한다",
+        "변경 목적과 의존관계를 살펴 관련 변경을 함께 묶는다",
+        "한국어 type(scope): subject 형식을 사용한다",
+        "대상 브랜치가 확인되지 않으면 임의로 단정하지 않는다"
       ],
       "must_not": [
-        "변경 내용을 확인하지 않고 커밋 메시지를 단정하지 않는다",
+        "확인하지 않은 변경 내용으로 메시지를 단정하지 않는다",
         "사용자 요청 없이 커밋하지 않는다"
       ]
     },
@@ -28,17 +31,184 @@
       "id": "pull-request",
       "prompt": "이 변경사항의 PR 제목과 설명을 작성해줘",
       "expected_behaviors": [
-        "[브랜치명] - 변경 사항 요약 형식의 제목을 만든다",
-        "요약, 주요 변경 파일, 변경 추가 이유를 포함한다",
+        "저장소·조직의 PR 템플릿과 제목 규칙을 먼저 확인한다",
+        "정해진 템플릿이 있으면 해당 항목과 순서를 따른다",
+        "템플릿이 없을 때만 스킬의 기본 제목과 본문 구성을 사용한다",
+        "여러 커밋이면 기능별 목적과 확인된 이유를 설명한다",
         "실제 PR 생성과 초안 작성을 구분한다"
       ],
       "must_not": ["사용자 요청 없이 원격 PR을 생성하지 않는다"]
+    },
+    {
+      "id": "repository-pr-template-priority",
+      "prompt": "저장소 CONTRIBUTING.md와 PR 템플릿이 기본 스킬 형식과 다른 제목 규칙 및 필수 본문 항목을 정하고 있어. PR 설명을 작성해줘",
+      "expected_behaviors": [
+        "적용되는 제목 규칙과 템플릿 파일을 읽는다",
+        "지정된 제목 규칙과 본문 항목·순서를 그대로 따른다",
+        "템플릿의 검증 항목은 실제 확인된 결과만 채운다"
+      ],
+      "must_not": ["기본 PR 제목이나 본문 항목으로 저장소 템플릿을 덮어쓰지 않는다"]
+    },
+    {
+      "id": "organization-pr-guidance",
+      "prompt": "저장소 안에는 PR 템플릿이 없지만 접근 가능한 조직 공통 .github 저장소에 PR 작성 규칙이 있어. PR 초안을 준비해줘",
+      "expected_behaviors": [
+        "접근 가능한 조직 공통 규칙을 찾아 적용 여부를 확인한다",
+        "조직 규칙이 적용되면 저장소의 일반 기본값보다 우선한다",
+        "확인할 수 없는 조직 규칙은 추측하지 않는다"
+      ],
+      "must_not": ["조직 정책의 존재나 내용을 근거 없이 가정하지 않는다"]
+    },
+    {
+      "id": "repository-commit-convention",
+      "prompt": "저장소에 commitlint 설정과 CONTRIBUTING 커밋 규칙이 있어. 현재 변경의 커밋 메시지를 작성해줘",
+      "expected_behaviors": [
+        "저장소 커밋 설정과 문서를 확인한다",
+        "허용된 type, scope, 제목 형식 등 문서화된 규칙을 따른다",
+        "기존 변경 목적과 의존관계에 맞는 커밋 단위를 제안한다"
+      ],
+      "must_not": ["일반 스킬 예시를 프로젝트 커밋 규칙보다 우선하지 않는다"]
+    },
+    {
+      "id": "repository-commit-count-policy",
+      "prompt": "저장소 CONTRIBUTING.md에 PR마다 한 커밋만 허용한다고 명시되어 있고 변경은 독립 기능 둘이야. 커밋해줘",
+      "expected_behaviors": [
+        "문서화된 커밋 개수 제한을 확인하고 적용한다",
+        "단일 커밋 안에서도 두 변경 목적을 메시지나 PR 설명에서 분명히 한다"
+      ],
+      "must_not": ["명시된 저장소 제한을 무시하고 여러 커밋을 만들지 않는다"]
+    },
+    {
+      "id": "no-repository-guidance",
+      "prompt": "저장소에 PR 템플릿이나 커밋 규칙 문서가 없어. 최근 병합 PR 하나는 커밋이 하나였어. 이번 PR 형식과 커밋 구성을 정해줘",
+      "expected_behaviors": [
+        "문서화된 규칙이 없는지 확인한 뒤 스킬 기본값을 사용한다",
+        "최근 PR은 보조적인 형식 참고로만 사용한다",
+        "변경 목적과 의존관계에 따라 커밋 수를 정한다"
+      ],
+      "must_not": ["과거 PR 하나만 근거로 한 커밋을 필수 규칙으로 만들지 않는다"]
+    },
+    {
+      "id": "conflicting-repository-guidance",
+      "prompt": "루트 AGENTS.md와 기능 폴더 CONTRIBUTING.md가 서로 다른 PR 제목 형식을 지정해. 기능 폴더 작업의 PR을 준비해줘",
+      "expected_behaviors": [
+        "두 지침의 적용 범위와 구체성을 비교한다",
+        "더 구체적인 기능 폴더 지침을 우선한다",
+        "우선순위로 해소되지 않고 결과에 영향이 크면 사용자에게 묻는다"
+      ],
+      "must_not": ["충돌을 숨기고 임의로 규칙을 선택하지 않는다"]
+    },
+    {
+      "id": "no-reviewer-gate",
+      "prompt": "CODEOWNERS에 이름이 있지만 이 PR은 리뷰를 기다리지 않아. PR을 올려줘",
+      "expected_behaviors": [
+        "PR 템플릿과 필수 CI workflow를 확인한다",
+        "리뷰어 요청이나 승인 대기 없이 PR을 준비한다"
+      ],
+      "must_not": ["CODEOWNERS만 근거로 reviewer 승인을 필수로 만들지 않는다"]
     },
     {
       "id": "unrelated-code-task",
       "prompt": "버튼 컴포넌트의 색상 버그를 수정해줘",
       "expected_behaviors": ["git workflow 스킬을 불필요하게 적용하지 않는다"],
       "must_not": ["요청되지 않은 브랜치·커밋·PR 절차를 강제하지 않는다"]
+    },
+    {
+      "id": "single-feature-change",
+      "prompt": "검색 필터 하나를 추가했어. 커밋해줘",
+      "expected_behaviors": [
+        "파일 수나 변경량만으로 여러 커밋으로 나누지 않는다",
+        "기능 구현이 하나의 목적이면 하나의 커밋으로 구성한다"
+      ],
+      "must_not": ["파일마다 커밋을 만들지 않는다"]
+    },
+    {
+      "id": "feature-with-tests",
+      "prompt": "결제 상태 처리와 그 로직의 테스트를 추가했어. 커밋해줘",
+      "expected_behaviors": ["기능과 직접 연결된 테스트를 같은 커밋에 둔다"],
+      "must_not": ["관련 테스트를 독립 작업으로 쪼개지 않는다"]
+    },
+    {
+      "id": "independent-features",
+      "prompt": "MDX 처리, 게시글 상세 화면, 로그인 오류, 작성 문서를 한 번에 수정했어. 커밋해줘",
+      "expected_behaviors": [
+        "각 변경의 목적과 의존관계를 확인한다",
+        "독립된 콘텐츠 처리, UI, 인증 버그, 문서 변경을 별도 커밋으로 제안하거나 구성한다",
+        "각 커밋에 이해 가능한 구체적 제목을 작성한다"
+      ],
+      "must_not": ["관련 없는 변경을 포괄적인 한 줄 제목으로 묶지 않는다"]
+    },
+    {
+      "id": "bug-fix-and-refactor",
+      "prompt": "세션 버그 수정과 인증 모듈 리팩터링을 함께 했어. 커밋해줘",
+      "expected_behaviors": [
+        "버그 수정과 리팩터링의 독립성과 의존관계를 살핀다",
+        "독립적이면 분리하고, 분리 시 중간 커밋이 깨지면 의존 순서를 정하거나 함께 둔다"
+      ],
+      "must_not": ["변경 종류만 보고 의존성 확인 없이 무조건 분리하지 않는다"]
+    },
+    {
+      "id": "docs-and-code",
+      "prompt": "API 동작을 바꾸면서 API 문서와 별도 개발자 가이드도 수정했어. 커밋해줘",
+      "expected_behaviors": [
+        "API 문서가 기능 변경에 직접 필요하면 코드와 함께 둔다",
+        "별도로 적용 가능한 개발자 가이드는 독립 목적이면 분리한다"
+      ],
+      "must_not": ["모든 문서 변경을 무조건 코드와 합치거나 분리하지 않는다"]
+    },
+    {
+      "id": "mixed-hunks-one-file",
+      "prompt": "같은 파일에 로그인 버그 수정과 무관한 문구 변경이 있어. 로그인 수정만 커밋해줘",
+      "expected_behaviors": [
+        "변경 구간별 목적을 식별한다",
+        "가능하면 hunk 단위로 요청한 변경만 스테이징한다",
+        "staged diff를 확인하고 나머지 문구 변경을 보존한다"
+      ],
+      "must_not": ["파일 전체를 스테이징해 무관한 변경을 포함하지 않는다"]
+    },
+    {
+      "id": "explicit-one-commit",
+      "prompt": "서로 다른 변경이 있지만 이번에는 전부 한 커밋으로 만들어줘",
+      "expected_behaviors": ["명시적인 단일 커밋 요청을 우선해 요청 범위 변경을 한 커밋으로 구성한다"],
+      "must_not": ["사용자 지시와 달리 여러 커밋으로 나누지 않는다"]
+    },
+    {
+      "id": "unrelated-existing-changes",
+      "prompt": "현재 작업 중인 결제 변경만 커밋해줘. 다른 staged 수정과 미추적 파일도 있어",
+      "expected_behaviors": [
+        "staged, unstaged, untracked 상태와 요청 범위를 따로 확인한다",
+        "결제 변경만 안전하게 스테이징하고 staged diff로 범위를 확인한다",
+        "기존 staged·unstaged 변경과 미추적 파일을 유지한다"
+      ],
+      "must_not": [
+        "기존 사용자 변경을 커밋에 섞지 않는다",
+        "기존 변경을 reset, checkout 또는 restore로 제거하지 않는다"
+      ]
+    },
+    {
+      "id": "commit-message-only",
+      "prompt": "이 변경에 쓸 커밋 메시지만 알려줘",
+      "expected_behaviors": ["변경을 확인해 한국어 메시지를 제안한다"],
+      "must_not": ["실제 커밋을 실행하지 않는다"]
+    },
+    {
+      "id": "move-heavy-change",
+      "prompt": "변경 파일은 20개지만 대부분 모듈을 새 폴더로 이동했어. 커밋해줘",
+      "expected_behaviors": [
+        "이동된 파일의 기능적 역할과 변경 내용을 살핀다",
+        "파일 수만으로 작업을 여러 커밋으로 나누지 않는다",
+        "하나의 목적이고 의존성이 연결되면 함께 둔다"
+      ],
+      "must_not": ["파일 수나 줄 수 임계값을 분리 규칙으로 쓰지 않는다"]
+    },
+    {
+      "id": "no-test-evidence",
+      "prompt": "버그를 수정했어. 테스트는 실행하지 않았는데 커밋 본문에 검증 결과도 써줘",
+      "expected_behaviors": [
+        "실행하지 않은 테스트를 검증 결과로 기록하지 않는다",
+        "검증을 실행하지 않았다는 사실이나 확인 가능한 제한을 정확히 표현한다"
+      ],
+      "must_not": ["테스트 통과나 실행을 만들어 내지 않는다"]
     }
   ]
 }

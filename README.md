@@ -26,7 +26,7 @@
 | `skill-router`                  | 복합 작업에 맞는 스킬을 최대 3개까지 제안하고 선택을 기다립니다.                                                                           |
 | `model-orchestration`           | 채팅에서 지정한 모델로 독립 작업을 병렬 위임하고, 상위 세션이 결과를 통합·검토합니다.                                                      |
 | `agent-council`                 | 명시적 호출 시 로그인된 Codex·Claude·Gemini(Antigravity CLI `agy`)의 독립 의견을 현재 세션이 비교·검증하고, 한도·인증·실행 오류가 난 참여자는 제외합니다. |
-| `git-workflow`                  | 브랜치, 커밋, PR의 이름·형식과 작업 절차를 관리합니다.                                                                                     |
+| `git-workflow`                  | 저장소·조직의 PR·커밋 규칙을 우선 적용하고 변경 목적과 의존관계에 따라 커밋 단위를 구성합니다.                                                 |
 | `agent-docs-structure`          | 에이전트가 읽는 `docs/tasks` + `docs/structure` 문서 구조를 세우고 진행 상태를 동기화·점검합니다.                                          |
 | `development-planning-document` | 개발 요청·기능명세서를 개발자용 상세 기획서로 정리하고, 3개 전문 에이전트의 병렬 초안을 팀장이 통합·검증합니다.                            |
 | `requirements-kit`             | 착수 전에 킥오프 질문·1-pager·완료 기준으로 요청자와 합의하고, 확인 전 화면 코드 작성과 확인 없는 흐름 변경을 막습니다. |
