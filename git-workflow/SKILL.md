@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: This skill should be used when the user asks to create or rename a branch, choose a branch name, write or validate a commit message, commit changes, prepare or open a pull request, or check branch, commit, or PR conventions. It analyzes change purpose and dependencies to group coherent commits while preserving Korean commit messages, branch naming, and the [branch-name] - summary PR format.
+description: This skill should be used when the user asks to create or rename a branch, choose a branch name, write or validate a commit message, commit changes, prepare or open a pull request, or check branch, commit, or PR conventions. It checks applicable repository and organization rules before using its defaults and analyzes change purpose and dependencies to group coherent commits.
 ---
 
 # Git Workflow
@@ -15,6 +15,16 @@ description: This skill should be used when the user asks to create or rename a 
 - 저장소 `AGENTS.md`, PR 템플릿 및 사용자가 요청한 작업 범위를 확인한다.
 - 파일별 역할, 변경 목적, 기능, 변경 간 의존관계를 diff와 코드 문맥에서 파악한다.
 - 확장자, 폴더 위치, 파일 수 또는 줄 수만으로 변경 목적을 추정하지 않는다. 큰 diff는 작업이 섞였는지 다시 살필 신호로만 쓴다.
+
+## 저장소·조직 규칙 우선 적용
+
+- 사용자의 명시적 요청을 우선하고, 그다음 적용 가능한 저장소·조직 규칙을 이 스킬의 일반 형식보다 우선한다.
+- 커밋 작업에서는 경로에 적용되는 `AGENTS.md`, `CONTRIBUTING.md`, `README.md`, `.gitmessage`, commitlint/commitizen 설정과 관련 스크립트를 확인한다.
+- PR 작업에서는 `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`, `docs/pull_request_template.md`, `PULL_REQUEST_TEMPLATE.md`, `PULL_REQUEST_TEMPLATE/`, `CODEOWNERS`, PR workflow를 찾아 제목·본문·검토자·검증 요구를 확인한다.
+- 조직 공통 규칙이 원격 저장소에 있고 현재 도구로 확인할 수 있으면 함께 확인한다. 접근할 수 없는 정책을 추측하거나 있다고 가정하지 않는다.
+- 여러 지침이 충돌하면 해당 작업과 파일에 더 구체적으로 적용되는 규칙을 우선한다. 충돌을 해소할 근거가 없고 결과에 영향이 크면 사용자에게 묻는다.
+- 문서화된 규칙이 없을 때만 최근 병합 PR과 커밋 이력을 참고해 형식을 보완한다. 과거 사례 하나를 필수 정책으로 간주하지 않는다.
+- 관련 규칙 파일이 없으면 이 스킬의 기본 규칙을 사용한다.
 
 ## 작업 단위와 커밋 분리
 
@@ -45,7 +55,7 @@ description: This skill should be used when the user asks to create or rename a 
 
 ## 커밋 메시지
 
-- 제목 형식은 기존 규칙인 `type(scope): subject`를 유지한다. 한국어로 짧고 명확하게 쓰고 기존 type 및 scope 규칙을 따른다.
+- 저장소·조직에 적용 가능한 커밋 규칙이 있으면 먼저 따른다. 별도 규칙이 없으면 `type(scope): subject` 형식을 사용하고 한국어로 짧고 명확하게 쓴다.
 - 단순 변경은 제목 한 줄로 충분하다. 버그 수정, 설계 결정, 성능 개선, 복잡한 리팩터링, 기존 동작 변경 또는 코드만으로 이유를 알기 어려운 경우 확인된 정보만 본문에 적는다.
 - 필요하면 문제·기존 동작·확인된 원인·변경 이유·해결 방법·검토한 대안과 근거·실제 검증·측정 결과·남은 제약을 포함한다.
 - 본문 템플릿을 모든 커밋에 강제하지 않고 diff에서 바로 보이는 사실을 반복하지 않는다.
@@ -65,14 +75,13 @@ fix(auth): 만료된 세션 초기화 처리 추가
 
 ## 브랜치
 
-- 형식은 `type/short-description`이다. 작업 성격에 따라 `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`처럼 시작한다.
+- 저장소에 적용 가능한 브랜치 규칙이 있으면 작업 유형 접두사 안에서 따른다. 별도 규칙이 없으면 `type/short-description`을 사용하고 작업 성격에 따라 `feat/`, `fix/`, `refactor/`, `docs/`, `chore/`처럼 시작한다.
 - `codex/`, `claude/` 등 에이전트·도구 이름을 type 접두사로 사용하지 않는다.
-- 프로젝트 규칙은 작업 유형 접두사를 유지하는 범위에서 적용한다.
 - 브랜치를 실제로 만들거나 이름을 바꾸는 작업은 사용자의 명시적 요청이 있을 때만 한다.
 
 ## PR
 
-- 제목은 `[브랜치명] - 변경 사항 요약` 형식을 유지한다.
-- 본문에는 `요약`, `주요 변경 파일`, `변경 추가 이유`를 포함하고 저장소 PR 템플릿을 우선한다.
+- 저장소·조직의 PR 템플릿이나 제목 규칙이 있으면 항목과 순서를 포함해 그대로 따른다. 템플릿이 없을 때만 `[브랜치명] - 변경 사항 요약` 제목과 `요약`, `주요 변경 파일`, `변경 추가 이유` 본문을 기본으로 쓴다.
+- 적용 가능한 `CODEOWNERS`와 PR workflow가 있으면 요구 reviewer와 필수 검증을 확인한다. 실행하지 않은 검증은 완료한 것처럼 표시하지 않는다.
 - 여러 작업 단위를 커밋했다면 PR 본문에도 기능별 목적과 확인된 변경 이유가 드러나게 한다. Squash merge를 고려할 때도 핵심 목적과 검증된 이유가 최종 메시지나 PR 설명에 남게 한다.
 - 요청 종류에 따라 제안과 실제 브랜치 생성, 커밋, PR 생성을 구분하고 실제 수행한 검증만 결과에 기록한다.
